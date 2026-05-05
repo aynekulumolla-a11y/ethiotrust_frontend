@@ -7,6 +7,7 @@ import { useAuth } from "@/contexts/AuthContext";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { Card, CardContent, CardHeader } from "@/components/ui/card";
+import { SocialAuthButtons } from "@/components/auth/SocialAuthButtons";
 import { UserPlus, Loader2 } from "lucide-react";
 
 export default function RegisterPage() {
@@ -60,6 +61,19 @@ export default function RegisterPage() {
         </div>
       </CardHeader>
       <CardContent>
+        {/* Social Auth */}
+        <SocialAuthButtons />
+
+        {/* Divider */}
+        <div className="relative my-6">
+          <div className="absolute inset-0 flex items-center">
+            <div className="w-full border-t border-gray-200" />
+          </div>
+          <div className="relative flex justify-center text-sm">
+            <span className="bg-white px-4 text-gray-400">or register with email</span>
+          </div>
+        </div>
+
         <form onSubmit={handleSubmit} className="space-y-4">
           {error && (
             <div className="p-3 bg-red-50 border border-red-200 rounded-lg text-sm text-red-700">

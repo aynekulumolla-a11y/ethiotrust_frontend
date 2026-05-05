@@ -1,9 +1,11 @@
 import { Shield } from "lucide-react";
 import Link from "next/link";
+import { FacebookSDK } from "@/components/auth/FacebookSDK";
 
 export default function AuthLayout({ children }: { children: React.ReactNode }) {
   return (
     <div className="min-h-screen bg-gradient-to-br from-emerald-50 via-white to-amber-50 flex flex-col">
+      <FacebookSDK />
       <div className="p-6">
         <Link href="/" className="inline-flex items-center gap-2">
           <Shield className="h-7 w-7 text-emerald-600" />
