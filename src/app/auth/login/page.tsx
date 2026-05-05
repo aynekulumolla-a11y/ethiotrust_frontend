@@ -8,7 +8,7 @@ import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { Card, CardContent, CardHeader } from "@/components/ui/card";
 import { SocialAuthButtons } from "@/components/auth/SocialAuthButtons";
-import { LogIn, Loader2 } from "lucide-react";
+import { LogIn, Loader2, Mail, Lock } from "lucide-react";
 
 export default function LoginPage() {
   const router = useRouter();
@@ -30,79 +30,106 @@ export default function LoginPage() {
         router.push("/dashboard");
       }
     } catch (err: unknown) {
-      const axiosErr = err as { response?: { data?: { error?: string; detail?: string } } };
-      setError(axiosErr.response?.data?.error || axiosErr.response?.data?.detail || "Login failed.");
+      const axiosErr = err as {
+        response?: { data?: { error?: string; detail?: string } };
+      };
+      setError(
+        axiosErr.response?.data?.error ||
+          axiosErr.response?.data?.detail ||
+          "Login failed."
+      );
     } finally {
       setLoading(false);
     }
   };
 
   return (
-    <Card>
+    <Card className="shadow-xl border-0">
       <CardHeader>
         <div className="text-center">
-          <div className="mx-auto w-12 h-12 bg-emerald-100 rounded-full flex items-center justify-center mb-4">
-            <LogIn className="h-6 w-6 text-emerald-600" />
+          <div className="mx-auto w-14 h-14 bg-gradient-to-br from-emerald-500 to-teal-600 rounded-2xl flex items-center justify-center mb-5 shadow-lg shadow-emerald-500/25">
+            <LogIn className="h-7 w-7 text-white" />
           </div>
           <h1 className="text-2xl font-bold text-gray-900">Welcome Back</h1>
-          <p className="text-sm text-gray-500 mt-1">Login to your account</p>
+          <p className="text-sm text-gray-500 mt-1.5">
+            Login to your EthioTrust account
+          </p>
         </div>
       </CardHeader>
       <CardContent>
-        {/* Social Auth */}
         <SocialAuthButtons />
 
-        {/* Divider */}
-        <div className="relative my-6">
+        <div className="relative my-7">
           <div className="absolute inset-0 flex items-center">
             <div className="w-full border-t border-gray-200" />
           </div>
           <div className="relative flex justify-center text-sm">
-            <span className="bg-white px-4 text-gray-400">or continue with email</span>
+            <span className="bg-white px-4 text-gray-400">
+              or continue with email
+            </span>
           </div>
         </div>
 
-        <form onSubmit={handleSubmit} className="space-y-4">
+        <form onSubmit={handleSubmit} className="space-y-5">
           {error && (
-            <div className="p-3 bg-red-50 border border-red-200 rounded-lg text-sm text-red-700">
+            <div className="p-4 bg-red-50 border border-red-100 rounded-xl text-sm text-red-700 flex items-start gap-2">
+              <div className="w-5 h-5 rounded-full bg-red-100 flex items-center justify-center flex-shrink-0 mt-0.5">
+                <span className="text-red-600 text-xs font-bold">!</span>
+              </div>
               {error}
             </div>
           )}
 
-          <Input
-            id="email"
-            label="Email"
-            type="email"
-            placeholder="you@example.com"
-            value={email}
-            onChange={(e) => setEmail(e.target.value)}
-            required
-          />
+          <div className="relative">
+            <Mail className="absolute left-4 top-9 h-4 w-4 text-gray-400" />
+            <Input
+              id="email"
+              label="Email"
+              type="email"
+              placeholder="you@example.com"
+              value={email}
+              onChange={(e) => setEmail(e.target.value)}
+              required
+              className="pl-11"
+            />
+          </div>
 
-          <Input
-            id="password"
-            label="Password"
-            type="password"
-            placeholder="Your password"
-            value={password}
-            onChange={(e) => setPassword(e.target.value)}
-            required
-          />
+          <div className="relative">
+            <Lock className="absolute left-4 top-9 h-4 w-4 text-gray-400" />
+            <Input
+              id="password"
+              label="Password"
+              type="password"
+              placeholder="Your password"
+              value={password}
+              onChange={(e) => setPassword(e.target.value)}
+              required
+              className="pl-11"
+            />
+          </div>
 
           <div className="text-right">
-            <Link href="/auth/forgot-password" className="text-sm text-emerald-600 hover:underline">
+            <Link
+              href="/auth/forgot-password"
+              className="text-sm text-emerald-600 hover:text-emerald-700 font-medium"
+            >
               Forgot Password?
             </Link>
           </div>
 
-          <Button type="submit" className="w-full" disabled={loading}>
-            {loading ? <Loader2 className="h-4 w-4 animate-spin mr-2" /> : null}
+          <Button type="submit" className="w-full py-3" disabled={loading}>
+            {loading ? (
+              <Loader2 className="h-4 w-4 animate-spin mr-2" />
+            ) : null}
             Login
           </Button>
 
           <p className="text-center text-sm text-gray-500">
             Don&apos;t have an account?{" "}
-            <Link href="/auth/register" className="text-emerald-600 hover:underline font-medium">
+            <Link
+              href="/auth/register"
+              className="text-emerald-600 hover:text-emerald-700 font-semibold"
+            >
               Register
             </Link>
           </p>

@@ -51,7 +51,7 @@ export default function StaffPage() {
     setSuccess("");
     setAddLoading(true);
     try {
-      await staffAPI.add({ email: newEmail, role: newRole });
+      await staffAPI.add({ email: newEmail, staff_role: newRole });
       setSuccess("Staff member added.");
       setNewEmail("");
       fetchStaff();
@@ -142,7 +142,7 @@ export default function StaffPage() {
                     <p className="text-xs text-gray-400">{s.user_email}</p>
                   </div>
                   <div className="flex items-center gap-3">
-                    <Badge variant="bg-blue-100 text-blue-700">{s.role}</Badge>
+                    <Badge variant="bg-blue-100 text-blue-700">{s.staff_role}</Badge>
                     <Button
                       variant="ghost"
                       size="sm"

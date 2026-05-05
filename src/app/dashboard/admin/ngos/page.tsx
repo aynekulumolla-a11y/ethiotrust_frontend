@@ -22,7 +22,7 @@ export default function NGOManagementPage() {
 
   useEffect(() => {
     adminAPI
-      .listUsers()
+      .listNGOs()
       .then((res) => {
         const data = res.data.results || res.data || [];
         setNgos(data);
