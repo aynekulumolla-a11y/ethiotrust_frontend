@@ -100,7 +100,7 @@ export default function CampaignsPage() {
               {filtered.map((campaign) => {
                 const progress = getProgressPercent(campaign.current_balance, campaign.goal_amount);
                 return (
-                  <Link key={campaign.id} href={`/campaigns/${campaign.id}`}>
+                  <Link key={campaign.id} href={`/campaigns/view/?id=${campaign.id}`}>
                     <Card className="hover:shadow-lg transition-shadow h-full">
                       <CardContent className="p-6">
                         <div className="flex items-start justify-between mb-3">

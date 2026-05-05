@@ -139,7 +139,7 @@ export default function DashboardPage() {
               {campaigns.map((c) => (
                 <Link
                   key={c.id}
-                  href={`/campaigns/${c.id}`}
+                  href={`/campaigns/view/?id=${c.id}`}
                   className="flex items-center justify-between py-3 hover:bg-gray-50 -mx-6 px-6 transition-colors"
                 >
                   <div>

@@ -1,8 +1,8 @@
 "use client";
 
 import { useEffect, useState } from "react";
+import { useSearchParams } from "next/navigation";
 import Link from "next/link";
-import { useParams } from "next/navigation";
 import { Navbar } from "@/components/layout/Navbar";
 import { Footer } from "@/components/layout/Footer";
 import { Card, CardContent, CardHeader } from "@/components/ui/card";
@@ -21,10 +21,11 @@ import {
   Clock,
   CheckCircle,
 } from "lucide-react";
+import { Suspense } from "react";
 
-export default function CampaignDetail() {
-  const params = useParams();
-  const id = params.id as string;
+function CampaignDetailContent() {
+  const searchParams = useSearchParams();
+  const id = searchParams.get("id");
   const [campaign, setCampaign] = useState<Campaign | null>(null);
   const [timeline, setTimeline] = useState<TimelineEvent[]>([]);
   const [loading, setLoading] = useState(true);
@@ -36,6 +37,10 @@ export default function CampaignDetail() {
   useEffect(() => {
     let cancelled = false;
     const fetchData = async () => {
+      if (!id) {
+        if (!cancelled) setLoading(false);
+        return;
+      }
       try {
         const [campRes, timelineRes] = await Promise.all([
           campaignAPI.get(Number(id)),
@@ -56,7 +61,7 @@ export default function CampaignDetail() {
   }, [id]);
 
   const handleDonate = async () => {
-    if (!amount || Number(amount) <= 0) {
+    if (!id || !amount || Number(amount) <= 0) {
       setDonateError("Enter a valid amount.");
       return;
     }
@@ -94,7 +99,7 @@ export default function CampaignDetail() {
         <div className="flex-1 flex items-center justify-center">
           <div className="text-center">
             <h2 className="text-xl font-bold text-gray-900">Campaign Not Found</h2>
-            <Link href="/campaigns">
+            <Link href="/campaigns/">
               <Button className="mt-4">Back to Campaigns</Button>
             </Link>
           </div>
@@ -112,14 +117,13 @@ export default function CampaignDetail() {
       <div className="flex-1 bg-gray-50">
         <div className="mx-auto max-w-5xl px-4 sm:px-6 lg:px-8 py-8">
           <Link
-            href="/campaigns"
+            href="/campaigns/"
             className="inline-flex items-center gap-1 text-sm text-gray-500 hover:text-emerald-600 mb-6"
           >
             <ArrowLeft className="h-4 w-4" /> Back to Campaigns
           </Link>
 
           <div className="grid grid-cols-1 lg:grid-cols-3 gap-8">
-            {/* Main Content */}
             <div className="lg:col-span-2 space-y-6">
               <Card>
                 <CardHeader>
@@ -155,7 +159,6 @@ export default function CampaignDetail() {
                 </CardContent>
               </Card>
 
-              {/* Transparency Timeline */}
               {timeline.length > 0 && (
                 <Card>
                   <CardHeader>
@@ -188,7 +191,6 @@ export default function CampaignDetail() {
               )}
             </div>
 
-            {/* Sidebar — Donate */}
             <div className="space-y-6">
               <Card>
                 <CardContent className="p-6">
@@ -287,5 +289,17 @@ export default function CampaignDetail() {
 
       <Footer />
     </div>
+  );
+}
+
+export default function CampaignViewPage() {
+  return (
+    <Suspense fallback={
+      <div className="min-h-screen flex items-center justify-center">
+        <Loader2 className="h-8 w-8 animate-spin text-emerald-600" />
+      </div>
+    }>
+      <CampaignDetailContent />
+    </Suspense>
   );
 }

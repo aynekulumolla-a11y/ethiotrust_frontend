@@ -92,7 +92,7 @@ export default function ReviewQueuePage() {
                     <Badge variant={getStatusColor(c.status)} className="mb-2">
                       {c.status}
                     </Badge>
-                    <Link href={`/campaigns/${c.id}`}>
+                    <Link href={`/campaigns/view/?id=${c.id}`}>
                       <h3 className="text-lg font-semibold text-gray-900 hover:text-emerald-600">
                         {c.title}
                       </h3>

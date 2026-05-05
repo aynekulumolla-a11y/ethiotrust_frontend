@@ -67,7 +67,7 @@ export default function MyCampaignsPage() {
                         <Badge variant={getStatusColor(c.status)}>{c.status}</Badge>
                         {c.is_high_risk && <Badge variant="bg-red-100 text-red-800">High Risk</Badge>}
                       </div>
-                      <Link href={`/campaigns/${c.id}`}>
+                      <Link href={`/campaigns/view/?id=${c.id}`}>
                         <h3 className="text-lg font-semibold text-gray-900 hover:text-emerald-600">
                           {c.title}
                         </h3>
