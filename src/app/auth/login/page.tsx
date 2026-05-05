@@ -8,40 +8,62 @@ import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { Card, CardContent, CardHeader } from "@/components/ui/card";
 import { SocialAuthButtons } from "@/components/auth/SocialAuthButtons";
-import { LogIn, Loader2, Mail, Lock } from "lucide-react";
+import { LogIn, Loader2, Mail, Lock, Ban } from "lucide-react";
 
 export default function LoginPage() {
   const router = useRouter();
   const { login } = useAuth();
   const [loading, setLoading] = useState(false);
   const [error, setError] = useState("");
+  const [isBanned, setIsBanned] = useState(false);
   const [email, setEmail] = useState("");
   const [password, setPassword] = useState("");
 
   const handleSubmit = async (e: React.FormEvent) => {
     e.preventDefault();
     setError("");
+    setIsBanned(false);
     setLoading(true);
     try {
       const result = await login(email, password);
       if (result.mfa_required) {
-        router.push(`/auth/mfa?email=${encodeURIComponent(email)}`);
+        router.push(
+          `/auth/mfa/?email=${encodeURIComponent(result.email || email)}&mfa_type=${result.mfa_type || "EMAIL"}`
+        );
       } else {
-        router.push("/dashboard");
+        router.push("/dashboard/");
       }
     } catch (err: unknown) {
       const axiosErr = err as {
-        response?: { data?: { error?: string; detail?: string } };
+        response?: {
+          data?: {
+            error?: string;
+            detail?: string;
+            is_banned?: boolean;
+            code?: string;
+          };
+        };
         code?: string;
       };
-      if (axiosErr.response?.data) {
+      if (axiosErr.response?.data?.is_banned || axiosErr.response?.data?.code === "banned") {
+        setIsBanned(true);
+        setError(
+          axiosErr.response.data.error ||
+            "Your account has been banned due to policy violations. Contact support for assistance."
+        );
+      } else if (axiosErr.response?.data) {
         setError(
           axiosErr.response.data.error ||
             axiosErr.response.data.detail ||
-            "Login failed."
+            "Invalid email or password."
         );
-      } else if (axiosErr.code === "ECONNABORTED" || axiosErr.code === "ERR_NETWORK") {
-        setError("Cannot connect to the server. Please check your internet connection or try again later.");
+      } else if (
+        axiosErr.code === "ECONNABORTED" ||
+        axiosErr.code === "ERR_NETWORK"
+      ) {
+        setError(
+          "Cannot connect to the server. Please check your internet connection or try again later."
+        );
       } else {
         setError("Login failed. Please try again.");
       }
@@ -78,7 +100,26 @@ export default function LoginPage() {
         </div>
 
         <form onSubmit={handleSubmit} className="space-y-5">
-          {error && (
+          {isBanned && (
+            <div className="p-4 bg-red-50 border border-red-200 rounded-xl text-sm text-red-700">
+              <div className="flex items-center gap-2 font-semibold mb-1">
+                <Ban className="h-4 w-4" />
+                Account Banned
+              </div>
+              <p>{error}</p>
+              <p className="text-xs text-red-500 mt-2">
+                If you believe this is an error, please contact{" "}
+                <a
+                  href="mailto:support@ethiotrust.org"
+                  className="underline font-medium"
+                >
+                  support@ethiotrust.org
+                </a>
+              </p>
+            </div>
+          )}
+
+          {error && !isBanned && (
             <div className="p-4 bg-red-50 border border-red-100 rounded-xl text-sm text-red-700 flex items-start gap-2">
               <div className="w-5 h-5 rounded-full bg-red-100 flex items-center justify-center flex-shrink-0 mt-0.5">
                 <span className="text-red-600 text-xs font-bold">!</span>
@@ -117,14 +158,18 @@ export default function LoginPage() {
 
           <div className="text-right">
             <Link
-              href="/auth/forgot-password"
+              href="/auth/forgot-password/"
               className="text-sm text-emerald-600 hover:text-emerald-700 font-medium"
             >
               Forgot Password?
             </Link>
           </div>
 
-          <Button type="submit" className="w-full py-3" disabled={loading}>
+          <Button
+            type="submit"
+            className="w-full py-3"
+            disabled={loading || isBanned}
+          >
             {loading ? (
               <Loader2 className="h-4 w-4 animate-spin mr-2" />
             ) : null}
@@ -134,7 +179,7 @@ export default function LoginPage() {
           <p className="text-center text-sm text-gray-500">
             Don&apos;t have an account?{" "}
             <Link
-              href="/auth/register"
+              href="/auth/register/"
               className="text-emerald-600 hover:text-emerald-700 font-semibold"
             >
               Register

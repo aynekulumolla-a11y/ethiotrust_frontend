@@ -16,6 +16,7 @@ export interface User {
   role?: string;
   is_banned?: boolean;
   is_active?: boolean;
+  is_superuser?: boolean;
 }
 
 export interface AuthTokens {
@@ -136,6 +137,17 @@ export interface TimelineEvent {
   description: string;
   visibility: string;
   created_at: string;
+}
+
+export interface CampaignEvidence {
+  id: number;
+  campaign: number;
+  requirement: number;
+  requirement_name?: string;
+  file: string;
+  ocr_status?: string;
+  ocr_result?: Record<string, unknown>;
+  uploaded_at: string;
 }
 
 export interface DashboardSummary {

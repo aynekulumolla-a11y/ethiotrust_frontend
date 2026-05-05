@@ -138,6 +138,8 @@ export const campaignAPI = {
       headers: { "Content-Type": "multipart/form-data" },
     }),
 
+  evidences: (id: number) => api.get(`/campaigns/list/${id}/evidences/`),
+
   categories: () => api.get("/campaigns/categories/"),
 
   categoryDetail: (id: number) => api.get(`/campaigns/categories/${id}/`),

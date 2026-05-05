@@ -7,7 +7,7 @@ import { authAPI } from "@/lib/api";
 interface AuthContextType {
   user: User | null;
   loading: boolean;
-  login: (email: string, password: string) => Promise<{ mfa_required?: boolean; email?: string }>;
+  login: (email: string, password: string) => Promise<{ mfa_required?: boolean; email?: string; mfa_type?: string }>;
   register: (data: {
     full_name: string;
     email: string;
@@ -83,7 +83,7 @@ export function AuthProvider({ children }: { children: React.ReactNode }) {
     const { data } = await authAPI.login({ email, password });
 
     if (data.mfa_required) {
-      return { mfa_required: true, email };
+      return { mfa_required: true, email, mfa_type: data.mfa_type };
     }
 
     setTokens(data.tokens.access, data.tokens.refresh);
