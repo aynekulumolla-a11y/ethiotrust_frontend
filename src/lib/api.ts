@@ -6,6 +6,7 @@ const API_BASE_URL =
 const api = axios.create({
   baseURL: API_BASE_URL,
   headers: { "Content-Type": "application/json" },
+  timeout: 15000,
 });
 
 api.interceptors.request.use((config) => {
@@ -28,7 +29,7 @@ api.interceptors.response.use(
         const refresh = localStorage.getItem("refresh_token");
         if (refresh) {
           const { data } = await axios.post(
-            `${API_BASE_URL}/../token/refresh/`,
+            `${API_BASE_URL}/token/refresh/`,
             { refresh }
           );
           localStorage.setItem("access_token", data.access);
@@ -250,7 +251,7 @@ export const reputationAPI = {
 // ─── Token ───────────────────────────────────────────────
 export const tokenAPI = {
   refresh: (refreshToken: string) =>
-    axios.post(`${API_BASE_URL}/../token/refresh/`, {
+    axios.post(`${API_BASE_URL}/token/refresh/`, {
       refresh: refreshToken,
     }),
 };

@@ -30,6 +30,7 @@ export default function CampaignsPage() {
   const [campaigns, setCampaigns] = useState<Campaign[]>([]);
   const [categories, setCategories] = useState<CampaignCategory[]>([]);
   const [loading, setLoading] = useState(true);
+  const [error, setError] = useState("");
   const [search, setSearch] = useState("");
   const [selectedCategory, setSelectedCategory] = useState("");
 
@@ -39,14 +40,21 @@ export default function CampaignsPage() {
       try {
         const [campRes, catRes] = await Promise.all([
           campaignAPI.list(),
-          campaignAPI.categories(),
+          campaignAPI.categories().catch(() => ({ data: [] })),
         ]);
         if (!cancelled) {
           setCampaigns(campRes.data.results || campRes.data || []);
           setCategories(catRes.data.results || catRes.data || []);
         }
-      } catch {
-        // API may not be reachable
+      } catch (err: unknown) {
+        if (!cancelled) {
+          const axiosErr = err as { code?: string };
+          if (axiosErr.code === "ECONNABORTED" || axiosErr.code === "ERR_NETWORK") {
+            setError("Cannot connect to the server. The backend may be offline.");
+          } else {
+            setError("Failed to load campaigns.");
+          }
+        }
       } finally {
         if (!cancelled) setLoading(false);
       }
@@ -117,6 +125,24 @@ export default function CampaignsPage() {
             <div className="flex flex-col items-center justify-center py-24">
               <Loader2 className="h-10 w-10 animate-spin text-emerald-600 mb-4" />
               <p className="text-gray-500">Loading campaigns...</p>
+            </div>
+          ) : error ? (
+            <div className="text-center py-24">
+              <div className="w-20 h-20 mx-auto rounded-2xl bg-red-50 flex items-center justify-center mb-6">
+                <svg className="h-10 w-10 text-red-400" fill="none" viewBox="0 0 24 24" stroke="currentColor"><path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M12 9v2m0 4h.01m-6.938 4h13.856c1.54 0 2.502-1.667 1.732-2.5L13.732 4c-.77-.833-1.964-.833-2.732 0L4.082 16.5c-.77.833.192 2.5 1.732 2.5z" /></svg>
+              </div>
+              <h3 className="text-xl font-semibold text-gray-900">
+                Server Unreachable
+              </h3>
+              <p className="text-gray-500 mt-2 max-w-sm mx-auto">
+                {error}
+              </p>
+              <button
+                onClick={() => window.location.reload()}
+                className="mt-6 inline-flex items-center gap-2 px-6 py-3 bg-emerald-600 text-white rounded-xl hover:bg-emerald-700 transition-colors font-medium text-sm"
+              >
+                Try Again
+              </button>
             </div>
           ) : filtered.length === 0 ? (
             <div className="text-center py-24">

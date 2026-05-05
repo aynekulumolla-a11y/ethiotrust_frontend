@@ -37,10 +37,12 @@ export default function RegisterPage() {
       const result = await register(form);
       router.push(`/auth/verify-email?email=${encodeURIComponent(result.email)}`);
     } catch (err: unknown) {
-      const axiosErr = err as { response?: { data?: Record<string, unknown> } };
+      const axiosErr = err as { response?: { data?: Record<string, unknown> }; code?: string };
       if (axiosErr.response?.data) {
         const msgs = Object.values(axiosErr.response.data).flat();
         setError(msgs.join(" "));
+      } else if (axiosErr.code === "ECONNABORTED" || axiosErr.code === "ERR_NETWORK") {
+        setError("Cannot connect to the server. Please check your internet connection or try again later.");
       } else {
         setError("Registration failed. Please try again.");
       }

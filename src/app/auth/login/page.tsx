@@ -32,12 +32,19 @@ export default function LoginPage() {
     } catch (err: unknown) {
       const axiosErr = err as {
         response?: { data?: { error?: string; detail?: string } };
+        code?: string;
       };
-      setError(
-        axiosErr.response?.data?.error ||
-          axiosErr.response?.data?.detail ||
-          "Login failed."
-      );
+      if (axiosErr.response?.data) {
+        setError(
+          axiosErr.response.data.error ||
+            axiosErr.response.data.detail ||
+            "Login failed."
+        );
+      } else if (axiosErr.code === "ECONNABORTED" || axiosErr.code === "ERR_NETWORK") {
+        setError("Cannot connect to the server. Please check your internet connection or try again later.");
+      } else {
+        setError("Login failed. Please try again.");
+      }
     } finally {
       setLoading(false);
     }
