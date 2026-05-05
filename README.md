@@ -1,36 +1,123 @@
-This is a [Next.js](https://nextjs.org) project bootstrapped with [`create-next-app`](https://nextjs.org/docs/app/api-reference/cli/create-next-app).
+# EthioTrust Frontend
+
+The frontend application for **EthioTrust** — The Gold Standard for Transparent Giving & NGO Accountability in Ethiopia.
+
+Built with **Next.js 16**, **TypeScript**, **Tailwind CSS v4**, and **React 19**.
+
+## Features
+
+- **Landing Page** — Hero, stats, features overview, how it works
+- **Authentication** — Register, Login, OTP email verification, MFA (2FA), Password reset
+- **Campaign Browse & Detail** — Search, filter by category, view progress, transparency timeline
+- **Donation Flow** — Chapa payment integration with preset amounts, anonymous option
+- **Dashboard** — Role-based (Donor, NGO Admin, Reviewer, Super Admin)
+- **Campaign Management** — Create campaigns with evidence uploads, manage existing ones
+- **Review Queue** — Claim, approve, and reject campaigns (Reviewer/Admin)
+- **Staff Management** — Add/remove reviewers and accountants (NGO Admin)
+- **Profile & Fayda ID** — Edit profile, verify via Ethiopia's National Digital ID
+- **Security** — Change password, toggle MFA
+- **Admin Panel** — NGO management, audit logs, risk alerts
+
+## Tech Stack
+
+- **Framework:** Next.js 16 (App Router)
+- **Language:** TypeScript (strict)
+- **Styling:** Tailwind CSS v4
+- **HTTP Client:** Axios with JWT interceptors (auto token refresh)
+- **State:** React Context (Auth), React Query (@tanstack/react-query)
+- **Icons:** Lucide React
 
 ## Getting Started
 
-First, run the development server:
+### Prerequisites
+
+- Node.js 18+ (22 recommended)
+- npm 9+
+
+### Install
+
+```bash
+npm install
+```
+
+### Environment Variables
+
+Copy the example file and adjust if needed:
+
+```bash
+cp .env.example .env.local
+```
+
+| Variable | Default | Description |
+|----------|---------|-------------|
+| `NEXT_PUBLIC_API_URL` | `https://ethiotrust-api.duckdns.org/api/v1` | Backend API base URL |
+
+### Development
 
 ```bash
 npm run dev
-# or
-yarn dev
-# or
-pnpm dev
-# or
-bun dev
 ```
 
-Open [http://localhost:3000](http://localhost:3000) with your browser to see the result.
+Open [http://localhost:3000](http://localhost:3000).
 
-You can start editing the page by modifying `app/page.tsx`. The page auto-updates as you edit the file.
+### Build
 
-This project uses [`next/font`](https://nextjs.org/docs/app/building-your-application/optimizing/fonts) to automatically optimize and load [Geist](https://vercel.com/font), a new font family for Vercel.
+```bash
+npm run build
+npm start
+```
 
-## Learn More
+### Lint
 
-To learn more about Next.js, take a look at the following resources:
+```bash
+npm run lint
+```
 
-- [Next.js Documentation](https://nextjs.org/docs) - learn about Next.js features and API.
-- [Learn Next.js](https://nextjs.org/learn) - an interactive Next.js tutorial.
+## Backend API
 
-You can check out [the Next.js GitHub repository](https://github.com/vercel/next.js) - your feedback and contributions are welcome!
+The backend is deployed at: **https://ethiotrust-api.duckdns.org**
 
-## Deploy on Vercel
+- Swagger Docs: https://ethiotrust-api.duckdns.org/docs/
+- Redoc: https://ethiotrust-api.duckdns.org/redoc/
 
-The easiest way to deploy your Next.js app is to use the [Vercel Platform](https://vercel.com/new?utm_medium=default-template&filter=next.js&utm_source=create-next-app&utm_campaign=create-next-app-readme) from the creators of Next.js.
+## Project Structure
 
-Check out our [Next.js deployment documentation](https://nextjs.org/docs/app/building-your-application/deploying) for more details.
+```
+src/
+├── app/                    # Next.js App Router pages
+│   ├── auth/               # Authentication pages
+│   ├── campaigns/          # Campaign browse & detail
+│   ├── dashboard/          # Protected dashboard
+│   │   ├── admin/          # Super Admin pages
+│   │   ├── campaigns/      # Campaign management
+│   │   ├── profile/        # Profile & Fayda
+│   │   ├── review/         # Review queue
+│   │   ├── security/       # Security settings
+│   │   └── staff/          # Staff management
+│   ├── layout.tsx          # Root layout
+│   ├── page.tsx            # Landing page
+│   └── providers.tsx       # Client-side providers
+├── components/
+│   ├── layout/             # Navbar, Footer, DashboardSidebar
+│   └── ui/                 # Reusable UI (Button, Input, Card, Badge)
+├── contexts/
+│   └── AuthContext.tsx      # Auth state & JWT management
+├── lib/
+│   ├── api.ts              # Axios client & API methods
+│   └── utils.ts            # Utility functions
+└── types/
+    └── index.ts            # TypeScript interfaces
+```
+
+## Roles & Access
+
+| Role | Access |
+|------|--------|
+| **Donor** | Browse campaigns, donate, view dashboard, profile |
+| **NGO Admin** | Create campaigns, manage staff, view donations |
+| **Reviewer** | Claim & review campaigns in queue |
+| **Super Admin** | Full access: NGOs, audit logs, risk alerts |
+
+## License
+
+Private — EthioTrust
