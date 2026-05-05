@@ -27,9 +27,10 @@ api.interceptors.response.use(
       try {
         const refresh = localStorage.getItem("refresh_token");
         if (refresh) {
-          const { data } = await axios.post(`${API_BASE_URL}/../token/refresh/`, {
-            refresh,
-          });
+          const { data } = await axios.post(
+            `${API_BASE_URL}/../token/refresh/`,
+            { refresh }
+          );
           localStorage.setItem("access_token", data.access);
           original.headers.Authorization = `Bearer ${data.access}`;
           return api(original);
@@ -76,25 +77,32 @@ export const authAPI = {
   forgotPassword: (email: string) =>
     api.post("/identity/auth/forgot-password/", { email }),
 
-  resetPassword: (data: { email: string; otp: string; new_password: string }) =>
-    api.post("/identity/auth/reset-password/", data),
+  resetPassword: (data: {
+    email: string;
+    otp: string;
+    new_password: string;
+  }) => api.post("/identity/auth/reset-password/", data),
 
   changePassword: (data: { old_password: string; new_password: string }) =>
     api.post("/identity/auth/change-password/", data),
 
-  getProfile: () => api.get("/identity/auth/manage-profile/"),
+  getProfile: () => api.get("/identity/auth/me/"),
 
-  updateProfile: (data: Partial<{ full_name: string; phone_number: string }>) =>
-    api.patch("/identity/auth/manage-profile/", data),
+  updateProfile: (
+    data: Partial<{ full_name: string; phone_number: string }>
+  ) => api.patch("/identity/auth/me/", data),
 
-  toggleMFA: (data: { enable: boolean; mfa_type: string; verification_code?: string }) =>
-    api.post("/identity/auth/toggle-mfa/", data),
+  toggleMFA: (data: {
+    enable: boolean;
+    mfa_type: string;
+    verification_code?: string;
+  }) => api.post("/identity/auth/toggle-mfa/", data),
 
   confirmMFASetup: (data: { code: string }) =>
     api.post("/identity/auth/confirm-mfa-setup/", data),
 
   upgradeFayda: (data: { fayda_id: string }) =>
-    api.post("/identity/auth/upgrade-to-fayda/", data),
+    api.post("/identity/auth/upgrade-fayda/", data),
 
   logout: (data: { refresh: string }) =>
     api.post("/identity/auth/logout/", data),
@@ -130,12 +138,26 @@ export const campaignAPI = {
     }),
 
   categories: () => api.get("/campaigns/categories/"),
+
+  categoryDetail: (id: number) => api.get(`/campaigns/categories/${id}/`),
+};
+
+// ─── Compliance ──────────────────────────────────────────
+export const complianceAPI = {
+  reportPoD: (data: { pod: number; reason: string }) =>
+    api.post("/campaigns/compliance/report-pod/", data),
+
+  investigationStatus: (podId: number) =>
+    api.get(`/campaigns/compliance/${podId}/investigation-status/`),
 };
 
 // ─── Payments ────────────────────────────────────────────
 export const paymentAPI = {
-  donate: (data: { campaign: number; amount: number; is_anonymous?: boolean }) =>
-    api.post("/payments/donate/", data),
+  donate: (data: {
+    campaign: number;
+    amount: number;
+    is_anonymous?: boolean;
+  }) => api.post("/payments/donate/", data),
 };
 
 // ─── Audit ───────────────────────────────────────────────
@@ -143,8 +165,12 @@ export const auditAPI = {
   logs: (params?: Record<string, string>) =>
     api.get("/audit/logs/", { params }),
 
+  logDetail: (id: number) => api.get(`/audit/logs/${id}/`),
+
   alerts: (params?: Record<string, string>) =>
     api.get("/audit/alerts/", { params }),
+
+  alertDetail: (id: number) => api.get(`/audit/alerts/${id}/`),
 
   updateAlert: (id: number, data: Record<string, unknown>) =>
     api.patch(`/audit/alerts/${id}/`, data),
@@ -158,24 +184,73 @@ export const coreAPI = {
   dashboardSummary: () => api.get("/core/dashboard/summary/"),
 };
 
-// ─── Admin IAM ───────────────────────────────────────────
+// ─── Admin IAM (Super Admin) ─────────────────────────────
 export const adminAPI = {
-  listUsers: (params?: Record<string, string>) =>
+  listNGOs: (params?: Record<string, string>) =>
     api.get("/identity/admin-iam/", { params }),
 
-  getUser: (id: number) => api.get(`/identity/admin-iam/${id}/`),
+  getNGO: (id: number) => api.get(`/identity/admin-iam/${id}/`),
 
   onboardNGO: (data: Record<string, unknown>) =>
-    api.post("/identity/admin-iam/onboard-ngo/", data),
+    api.post("/identity/admin-iam/", data),
 
-  blacklistUser: (data: { user_id: number; reason: string }) =>
-    api.post("/identity/admin-iam/blacklist-user/", data),
+  updateNGO: (id: number, data: Record<string, unknown>) =>
+    api.patch(`/identity/admin-iam/${id}/`, data),
+
+  deleteNGO: (id: number) => api.delete(`/identity/admin-iam/${id}/`),
+
+  runComplianceCheck: () =>
+    api.post("/identity/admin-iam/run-compliance-check/"),
+
+  toggleNGOLock: (id: number) =>
+    api.post(`/identity/admin-iam/${id}/toggle-lock/`),
+
+  getNGOAuditTrail: (id: number) =>
+    api.get(`/identity/admin-iam/${id}/audit-trail/`),
 };
 
-// ─── Staff ───────────────────────────────────────────────
+// ─── Staff Management ────────────────────────────────────
 export const staffAPI = {
-  list: () => api.get("/identity/staff/"),
-  add: (data: { email: string; role: string }) =>
+  list: (params?: Record<string, string>) =>
+    api.get("/identity/staff/", { params }),
+
+  get: (id: number) => api.get(`/identity/staff/${id}/`),
+
+  add: (data: Record<string, unknown>) =>
     api.post("/identity/staff/", data),
+
+  update: (id: number, data: Record<string, unknown>) =>
+    api.patch(`/identity/staff/${id}/`, data),
+
   remove: (id: number) => api.delete(`/identity/staff/${id}/`),
+
+  grantAccess: (id: number, data: Record<string, unknown>) =>
+    api.post(`/identity/staff/${id}/grant-access/`, data),
+
+  blacklistUser: (data: { phone_number: string; reason: string }) =>
+    api.post("/identity/staff/blacklist-user/", data),
+
+  pardonUser: (data: { phone_number: string }) =>
+    api.post("/identity/staff/pardon-user/", data),
+
+  myNGO: () => api.get("/identity/staff/my-ngo/"),
+
+  updateMyNGO: (data: Record<string, unknown>) =>
+    api.patch("/identity/staff/my-ngo/", data),
+};
+
+// ─── Reputation ──────────────────────────────────────────
+export const reputationAPI = {
+  reportUser: (data: { phone_number: string; reason: string }) =>
+    api.post("/identity/reputation/report-user/", data),
+
+  myBlacklist: () => api.get("/identity/reputation/my-blacklist/"),
+};
+
+// ─── Token ───────────────────────────────────────────────
+export const tokenAPI = {
+  refresh: (refreshToken: string) =>
+    axios.post(`${API_BASE_URL}/../token/refresh/`, {
+      refresh: refreshToken,
+    }),
 };

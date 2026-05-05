@@ -12,7 +12,10 @@ export interface User {
   is_staff: boolean;
   ngo: number | null;
   mfa_enabled: boolean;
+  mfa_type?: string;
   role?: string;
+  is_banned?: boolean;
+  is_active?: boolean;
 }
 
 export interface AuthTokens {
@@ -21,11 +24,19 @@ export interface AuthTokens {
 }
 
 export interface LoginResponse {
+  user?: User;
+  tokens?: AuthTokens;
+  mfa_required?: boolean;
+  mfa_type?: string;
+  email?: string;
+  message?: string;
+}
+
+export interface RegisterResponse {
   status: string;
   message: string;
-  user: User;
-  tokens: AuthTokens;
-  mfa_required?: boolean;
+  user: { user_id: number; email: string; phone_number: string };
+  next_step: string;
 }
 
 export interface Campaign {
@@ -46,6 +57,7 @@ export interface Campaign {
   pod_submitted: boolean;
   is_high_risk: boolean;
   reviewed_by: number | null;
+  assigned_to?: number | null;
   approved_by: number | null;
   approved_at: string | null;
   rejection_reason: string | null;
@@ -58,6 +70,7 @@ export interface CampaignCategory {
   description: string;
   is_active: boolean;
   ocr_template_id: string | null;
+  requirements?: CategoryRequirement[];
 }
 
 export interface CategoryRequirement {
@@ -134,9 +147,52 @@ export interface DashboardSummary {
 export interface NGOStaff {
   id: number;
   user: number;
-  user_email: string;
-  user_name: string;
+  user_email?: string;
+  user_name?: string;
   ngo: number;
-  role: string;
-  assigned_at: string;
+  staff_role: string;
+  is_active: boolean;
+  can_approve: boolean;
+  assigned_at?: string;
+}
+
+export interface UserPermission {
+  id: number;
+  user: number;
+  permission_name: string;
+  granted_by: number;
+  created_at: string;
+}
+
+export interface ProofOfDelivery {
+  id: number;
+  campaign: number;
+  campaign_title?: string;
+  file: string;
+  is_under_investigation: boolean;
+  report_count: number;
+  uploaded_at: string;
+}
+
+export interface PodReport {
+  id: number;
+  pod: number;
+  reporter: number;
+  reason: string;
+  created_at: string;
+}
+
+export interface BlacklistEntry {
+  user_name: string;
+  phone: string;
+  reason: string;
+  reported_by: string;
+  created_at: string;
+}
+
+export interface PaginatedResponse<T> {
+  count: number;
+  next: string | null;
+  previous: string | null;
+  results: T[];
 }
